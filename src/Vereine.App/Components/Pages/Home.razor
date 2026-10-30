@@ -1,14 +1,77 @@
 @page "/"
+@using System.Net
+@using Vereine.App.Api
+@inject IMediator Mediator
+@inject SessionStore Session
+@inject NavigationManager Navigation
 
 <div class="page">
     <header class="page-header">
-        <h1>Willkommen</h1>
-        <p class="subdued">Die App für deinen Verein.</p>
+        <h1>Hallo @account?.DisplayName</h1>
+        @* Hält die Zeile frei, damit beim Laden nichts springt. *@
+        <p class="subdued">@(account?.Email ?? "\u00A0")</p>
     </header>
+
+    @if (failed)
+    {
+        <div class="banner banner-negative" role="alert">
+            <Icon Name="IconName.WarningCircle" />
+            <p>Das hat gerade nicht geklappt.</p>
+            <button class="button button-secondary" type="button" @onclick="Load">Nochmal versuchen</button>
+        </div>
+    }
 
     <section class="empty-state" aria-labelledby="bald">
         <span class="empty-state-icon"><Icon Name="IconName.SoccerBall" /></span>
         <h2 id="bald">Bald geht es los</h2>
         <p>Hier siehst du bald Termine, Mannschaft und Neuigkeiten deines Vereins.</p>
     </section>
+
+    <button class="button button-tertiary" type="button" @onclick="SignOut">
+        <Icon Name="IconName.SignOut" />Abmelden
+    </button>
 </div>
+
+@code {
+    private AccountResponse? account;
+    private bool failed;
+
+    protected override Task OnInitializedAsync() => Load();
+
+    private async Task Load()
+    {
+        failed = false;
+        try
+        {
+            (_, account) = await Mediator.Request(new GetAccount());
+        }
+        catch (HttpRequestException exception) when (exception.StatusCode == HttpStatusCode.Unauthorized)
+        {
+            LeaveSession();
+        }
+        catch (Exception exception) when (exception is HttpRequestException or TimeoutException)
+        {
+            failed = true;
+        }
+    }
+
+    private async Task SignOut()
+    {
+        // Ist die API gerade weg, ist das Gerät trotzdem abgemeldet.
+        try
+        {
+            await Mediator.Request(new EndSession());
+        }
+        catch (Exception exception) when (exception is HttpRequestException or TimeoutException)
+        {
+        }
+
+        LeaveSession();
+    }
+
+    private void LeaveSession()
+    {
+        Session.Clear();
+        Navigation.NavigateTo("einstieg", replace: true);
+    }
+}

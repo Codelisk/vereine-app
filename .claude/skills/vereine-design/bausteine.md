@@ -166,6 +166,69 @@ Beschriftung immer sichtbar über dem Feld, nie nur als Platzhalter. Passendes `
 Höchstens fünf Ziele, ein Wort je Tab. Aktiv: `aria-current="page"` und gefülltes Icon. In der App liegt die Leiste
 im `MainLayout` unter dem Inhalt.
 
+## Schrittseite
+
+Eine Aufgabe je Seite, zum Beispiel die Anmeldung. Oben Zurück und Fortschritt, darunter großer Titel und Eingabe, unten
+die Hauptaktion. In der App füllt sie den Bildschirm, auf der Webseite begrenzt `--size-form-max` die Breite.
+
+```html
+<form class="flow">
+  <div class="flow-top">
+    <a class="icon-button" href="/anmelden" aria-label="Zurück"><Icon name="caret-left" /></a>
+    <div class="progress" role="img" aria-label="Schritt 2 von 2"><span class="on"></span><span class="on"></span></div>
+  </div>
+  <div class="flow-body rise">
+    <h1 class="headline">Code eingeben</h1>
+    <label class="field"><span class="field-label">E-Mail</span><input class="input input-lg" type="email" /></label>
+  </div>
+  <div class="flow-foot">
+    <button class="button button-primary button-large button-block set-accent">Weiter</button>
+  </div>
+</form>
+```
+
+`input-lg` ist das große Feld für die eine Eingabe einer Seite. `rise` blendet den Inhalt einmal von unten ein.
+
+Der Fortschritt zeigt nur, was sicher kommt. Ist ein Schritt nicht für alle gleich, etwa der Name bei neuen Konten, steht
+dort kein Balken. Ein `<a class="chip">` direkt in `flow-body` zeigt die Angabe des letzten Schritts und führt zum Ändern
+zurück; seine Tippfläche ist 48 px hoch.
+
+## Code-Felder
+
+Sechs Zellen über einem echten Eingabefeld, damit Einfügen und Autofill gehen. Das Skript der Plattform schreibt jede
+Ziffer in ihre Zelle, setzt dort `set-inverted` und markiert die nächste freie Zelle mit `now`.
+
+```html
+<div class="code">
+  <input class="code-input" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" aria-label="Code" required />
+  <span class="code-cell set-inverted" aria-hidden="true">4</span>
+  <span class="code-cell now" aria-hidden="true"></span>
+  <!-- vier weitere .code-cell -->
+</div>
+<p class="resend"><Icon name="arrow-clockwise" size="small" />Neu schicken in 0:42</p>
+```
+
+Bei falschem Code bekommt das Feld `aria-invalid="true"`, die Zellen zeigen dann den roten Ring. Ist die Sperre abgelaufen, steht statt `.resend` ein `button-tertiary` „Neu schicken“ da.
+
+## Wappen-Wand und schwebende Karte
+
+Die Fläche des Einstiegs: Vereinskürzel statt Foto, gekippt und ausgeblendet, reine Zier. Die Kürzel sind Beispiele, nie
+echte Vereine.
+
+```html
+<div class="wall-box">
+  <div class="wall" aria-hidden="true">                  <!-- breit: wall wall-wide -->
+    <span class="crest big raised">USC</span>
+    <span class="crest set-inverted">SK</span>
+    <span class="crest"><Icon name="soccer-ball" /></span>
+    <span class="crest raised">FC</span>
+  </div>
+</div>
+```
+
+Schwebende Karten liegen auf der Webseite über der Wand (`.floating`, Position setzt die Seite). Sie zeigen, was die
+Verwaltung kann, mit erkennbaren Beispielen und `aria-hidden="true"`. `.versus` setzt zwei Wappen um ein Wort.
+
 ## Was es (noch) nicht gibt
 
 Dialog, Bottom-Sheet, Menü, Toast, Schalter und Checkbox sind noch keine Bausteine. Wird einer gebraucht: erst in

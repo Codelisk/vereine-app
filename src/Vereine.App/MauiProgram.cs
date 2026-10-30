@@ -23,6 +23,7 @@ public static class MauiProgram
             // Mit dem ersten Handler kommt .AddMediatorRegistry() dazu: der Source Generator erzeugt die
             // Methode erst, wenn es im Projekt Handler mit [MediatorSingleton]/[MediatorScoped] gibt.
             .AddShinyMediator(x => x
+                .AddStrongTypedHttpClient()
                 .AddMauiPersistentCache()
                 .AddConnectivityBroadcaster()
                 .UseBlazor()
@@ -31,6 +32,9 @@ public static class MauiProgram
         builder.Services.AddMauiBlazorWebView();
         // Kopfzeilen fuer jeden HTTP-Aufruf ueber Shiny Mediator an vereine-api (README, Abschnitt API-Anbindung)
         builder.Services.AddSingleton<IHttpRequestDecorator, AppHttpRequestDecorator>();
+        builder.Services.AddShinyStores();
+        builder.Services.AddSingleton<SessionStore>();
+        builder.Services.AddSingleton<LoginFlow>();
 
 #if DEBUG
         builder.Services.AddBlazorWebViewDeveloperTools();

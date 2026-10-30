@@ -1,0 +1,23 @@
+@inherits LayoutComponentBase
+@inject SessionStore Session
+@inject NavigationManager Navigation
+
+@* Einstieg und Anmeldung: bildschirmfüllend, ohne Tab-Leiste. Wer eine Sitzung hat, muss hier nicht hin. *@
+<div class="rahmen">
+    <main class="inhalt">
+        @if (Session.Token is null)
+        {
+            @Body
+        }
+    </main>
+</div>
+
+@code {
+    protected override void OnParametersSet()
+    {
+        if (Session.Token is not null)
+        {
+            Navigation.NavigateTo("", replace: true);
+        }
+    }
+}

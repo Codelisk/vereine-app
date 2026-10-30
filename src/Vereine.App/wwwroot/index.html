@@ -14,13 +14,19 @@
 </head>
 
 <body>
+    <!-- Sprite inline: BlazorWebView schickt Content-Type doppelt ("image/svg+xml, image/svg+xml"), Chromium verwirft
+         deshalb <use href="icons.svg#…">. -->
+    <div id="icons" hidden></div>
+    <script>
+        fetch('icons.svg').then(response => response.text()).then(sprite => document.getElementById('icons').innerHTML = sprite);
+    </script>
     <div id="app"></div>
 
     <div id="blazor-error-ui" class="set-negative" role="alert">
         Etwas ist schiefgelaufen.
         <a href="" class="reload">Neu laden</a>
         <button type="button" class="dismiss icon-button" aria-label="Schließen">
-            <svg class="icon" aria-hidden="true" focusable="false"><use href="icons.svg#x" /></svg>
+            <svg class="icon" aria-hidden="true" focusable="false"><use href="#x" /></svg>
         </button>
     </div>
 

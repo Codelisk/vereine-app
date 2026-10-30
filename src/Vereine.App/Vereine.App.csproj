@@ -25,11 +25,25 @@
        nur `dotnet publish` erzeugt NativeAOT. -->
   <PropertyGroup Label="AOT">
     <PublishAot>true</PublishAot>
+    <!-- Schluessel fuer Cache und Offline kommen vom Generator; der Reflection-Weg von Shiny Mediator faellt beim Trimmen weg. -->
+    <ShinyMediatorGenerateContractKeys>true</ShinyMediatorGenerateContractKeys>
+    <ShinyMediatorReflectionContractKeys>false</ShinyMediatorReflectionContractKeys>
     <TrimMode>full</TrimMode>
   </PropertyGroup>
 
   <!-- Der Blazor-Router findet Seiten per Reflection ueber die App-Assembly ([Route]-Attribute). Blazor unterstuetzt
        kein Trimmen der App-Assembly (dotnet/aspnetcore#63951); sie bleibt ganz erhalten, alles andere wird voll getrimmt. -->
+  <!-- PublishAot schaltet auch im Debug-Build PublishTrimmed ein. Das SDK sucht die Java-Huellen dann in typemap/linked-java,
+       das nur der Publish fuellt; die App stuerzt beim Start ab (ClassNotFoundException MainApplication, Stand 11.0 RC). -->
+  <PropertyGroup Condition="'$(Configuration)' == 'Debug'">
+    <PublishTrimmed>false</PublishTrimmed>
+  </PropertyGroup>
+
+  <!-- Die vom Mediator-Generator erzeugten HTTP-Handler reichen `services` an die Basis und nutzen es selbst (CS9107). Harmlos, ausserhalb unseres Codes. -->
+  <PropertyGroup>
+    <NoWarn>$(NoWarn);CS9107</NoWarn>
+  </PropertyGroup>
+
   <ItemGroup Label="AOT">
     <TrimmerRootAssembly Include="$(AssemblyName)" />
   </ItemGroup>

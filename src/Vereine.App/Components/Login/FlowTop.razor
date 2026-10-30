@@ -1,0 +1,20 @@
+@inject IJSRuntime Js
+
+<div class="flow-top">
+    <button class="icon-button" type="button" aria-label="Zurück" @onclick="GoBack"><Icon Name="IconName.CaretLeft" /></button>
+    @if (Step is { } step)
+    {
+        <div class="progress" role="img" aria-label="Schritt @step von 2">
+            <span class="on"></span>
+            <span class="@(step == 2 ? "on" : "")"></span>
+        </div>
+    }
+</div>
+
+@code {
+    /// <summary>Ohne Schritt kein Balken: Der Name kommt nur bei neuen Konten.</summary>
+    [Parameter]
+    public int? Step { get; set; }
+
+    private Task GoBack() => Js.GoBack();
+}

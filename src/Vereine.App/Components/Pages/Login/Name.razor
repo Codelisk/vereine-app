@@ -1,0 +1,67 @@
+@page "/anmelden/name"
+@layout EntryLayout
+@inject LoginFlow Flow
+@inject NavigationManager Navigation
+
+<form class="flow" @onsubmit="Submit">
+    <FlowTop />
+    <div class="flow-body rise">
+        <h1 class="headline">Wie heißt du?</h1>
+        <label class="field">
+            <span class="field-label">Name</span>
+            <input @ref="input"
+                   class="input input-lg"
+                   autocomplete="name"
+                   autocapitalize="words"
+                   maxlength="100"
+                   aria-invalid="@(Flow.Error is null ? null : "true")"
+                   aria-describedby="@(Flow.Error is null ? null : "name-fehler")"
+                   required
+                   @bind="name"
+                   @bind:event="oninput" />
+            @if (Flow.Error is not null)
+            {
+                <span class="field-error" id="name-fehler">@Flow.Error</span>
+            }
+        </label>
+    </div>
+    <div class="flow-foot">
+        <button class="button button-primary button-large button-block set-accent" type="submit" disabled="@busy">Fertig</button>
+    </div>
+</form>
+
+@code {
+    private ElementReference input;
+    private string name = "";
+    private bool busy;
+
+    protected override void OnInitialized()
+    {
+        Flow.ClearError();
+        if (Flow.Code.Length == 0)
+        {
+            Navigation.NavigateTo("anmelden", replace: true);
+        }
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            // Nach FocusOnNavigate (Routes.razor), sonst landet der Fokus wieder auf dem Titel.
+            await Task.Yield();
+            await input.FocusAsync();
+        }
+    }
+
+    private async Task Submit()
+    {
+        busy = true;
+        if (await Flow.Verify(Flow.Code, name) == LoginStep.Done)
+        {
+            Navigation.NavigateTo("", replace: true);
+        }
+
+        busy = false;
+    }
+}

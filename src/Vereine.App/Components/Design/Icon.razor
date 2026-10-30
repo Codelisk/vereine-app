@@ -1,6 +1,7 @@
 @* Icon aus dem Sprite wwwroot/icons.svg (Phosphor, Skill vereine-design, icons.md). Nur Namen aus IconName.
-   Dekorativ: die Bedeutung trägt der Text daneben oder das aria-label des Buttons. *@
-<svg class="@CssClass" aria-hidden="true" focusable="false"><use href="@($"icons.svg#{SpriteRef}")" /></svg>
+   Dekorativ: die Bedeutung trägt der Text daneben oder das aria-label des Buttons. Der Verweis ist nur der Anker, den
+   Sprite legt wwwroot/index.html in die Seite. *@
+<svg class="@CssClass" aria-hidden="true" focusable="false"><use href="@($"#{SpriteRef}")" /></svg>
 
 @code {
     [Parameter, EditorRequired] public IconName Name { get; set; }

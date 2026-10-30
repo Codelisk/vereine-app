@@ -1,0 +1,75 @@
+@page "/anmelden/code"
+@layout EntryLayout
+@inject LoginFlow Flow
+@inject NavigationManager Navigation
+@inject IJSRuntime Js
+
+<form class="flow" @onsubmit="Submit">
+    <FlowTop Step="2" />
+    <div class="flow-body rise">
+        <h1 class="headline">Code eingeben</h1>
+        <button class="chip" type="button" aria-label="E-Mail ändern: @Flow.Email" @onclick="ChangeEmail">
+            <Icon Name="IconName.EnvelopeSimple" Size="IconSize.Small" />
+            <span>@Flow.Email</span>
+            <Icon Name="IconName.PencilSimple" Size="IconSize.Small" />
+        </button>
+        <CodeField @ref="field" @bind-Value="code" OnComplete="Submit" Error="@Flow.Error" />
+        <ResendCode ResendAt="Flow.ResendAt" OnResend="Resend" />
+    </div>
+    <div class="flow-foot">
+        <button class="button button-primary button-large button-block set-accent" type="submit" disabled="@busy">Weiter</button>
+    </div>
+</form>
+
+@code {
+    private const int CodeLength = 6;
+    private CodeField? field;
+    private string code = "";
+    private bool busy;
+
+    protected override void OnInitialized()
+    {
+        Flow.ClearError();
+        if (Flow.Email.Length == 0)
+        {
+            Navigation.NavigateTo("anmelden", replace: true);
+        }
+    }
+
+    private async Task Submit()
+    {
+        if (busy || code.Length < CodeLength)
+        {
+            return;
+        }
+
+        busy = true;
+        switch (await Flow.Verify(code, null))
+        {
+            case LoginStep.Done:
+                Navigation.NavigateTo("", replace: true);
+                break;
+            case LoginStep.NameRequired:
+                Navigation.NavigateTo("anmelden/name");
+                break;
+            default:
+                code = "";
+                break;
+        }
+
+        busy = false;
+    }
+
+    // Ein Schritt zurück statt neuer Eintrag, sonst führt Zurück auf der E-Mail-Seite wieder hierher.
+    private Task ChangeEmail() => Js.GoBack();
+
+    private async Task Resend()
+    {
+        await Flow.RequestCode(Flow.Email);
+        code = "";
+        if (field is not null)
+        {
+            await field.Focus();
+        }
+    }
+}

@@ -84,6 +84,11 @@ textarea {
   box-shadow: var(--focus-ring);
 }
 
+/* Per Programm fokussiert, etwa der Titel nach einem Seitenwechsel: nicht bedienbar, also kein Rahmen. */
+[tabindex='-1']:focus-visible {
+  box-shadow: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -91,6 +96,11 @@ textarea {
     animation: none !important;
     transition: none !important;
   }
+}
+
+/* `hidden` gilt immer, auch für Bausteine mit eigenem display. */
+[hidden] {
+  display: none !important;
 }
 
 /* Nur für Screenreader: Beschriftung, die sichtbar ein Icon trägt. */
@@ -136,7 +146,7 @@ textarea {
 }
 
 /* ── Icon ───────────────────────────────────────────────────────────────── */
-/* <svg class="icon" aria-hidden="true"><use href="icons.svg#house" /></svg>, aktiv: #house-fill */
+/* <svg class="icon" aria-hidden="true"><use href="/icons.svg#house" /></svg>, aktiv: #house-fill, App: <use href="#house" /> */
 
 .icon {
   flex: none;
@@ -570,6 +580,12 @@ a.card:hover {
   box-shadow: var(--ring-negative);
 }
 
+/* Großes Feld: die eine Eingabe einer Seite, etwa die E-Mail bei der Anmeldung. */
+.input-lg {
+  min-height: var(--size-control-lg);
+  font-size: var(--font-size-title-small);
+}
+
 /* Suchfeld: Pille mit Lupe davor. */
 .search {
   position: relative;
@@ -622,4 +638,306 @@ a.card:hover {
 
 .tab:active .icon {
   transform: scale(var(--scale-press));
+}
+
+/* ── Schrittseite ───────────────────────────────────────────────────────── */
+/* Eine Aufgabe je Seite, Hauptaktion unten: Anmeldung, später Einladung und Vereinsanlage.
+   <form class="flow"><div class="flow-top">…</div><div class="flow-body">…</div><div class="flow-foot">…</div></form> */
+
+.flow {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.flow-top {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--size-touch);
+  padding: var(--space-2) var(--space-page) 0 var(--space-2);
+}
+
+/* Ohne Zurück-Button steht der Fortschritt bündig mit dem Inhalt. */
+.flow-top:not(:has(.icon-button)) {
+  padding-inline-start: var(--space-page);
+}
+
+.flow-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-5);
+  padding: var(--space-5) var(--space-page);
+}
+
+.flow-foot {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-page) var(--space-6);
+}
+
+/* Chip unter dem Titel: zeigt die Angabe des letzten Schritts und führt zum Ändern dorthin. Lange Werte werden gekürzt,
+   die Tippfläche reicht über den Chip hinaus auf 48 px. */
+.flow-body > .chip {
+  position: relative;
+  align-self: flex-start;
+  max-width: 100%;
+  text-decoration: none;
+}
+
+.flow-body > .chip::after {
+  content: '';
+  position: absolute;
+  inset-block: calc((var(--size-control-sm) - var(--size-touch)) / 2);
+  inset-inline: 0;
+}
+
+.flow-body > .chip span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rise {
+  animation: rise var(--duration-slow) var(--easing-enter) both;
+}
+
+/* Fortschritt: Akzent nur als Zustand. <div class="progress" role="img" aria-label="Schritt 1 von 2">… */
+
+.progress {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  flex: 1;
+  gap: var(--space-1);
+}
+
+.progress span {
+  height: var(--space-1);
+  border-radius: var(--radius-pill);
+  background: var(--background-tinted-base);
+}
+
+.progress span.on {
+  background: var(--essential-bright-accent);
+}
+
+/* ── Code-Felder ────────────────────────────────────────────────────────── */
+/* Ein echtes Eingabefeld liegt unsichtbar über den Zellen, damit Einfügen und Autofill gehen. Die Zellen füllt das
+   Skript der Plattform; Eingetragenes steht hell auf dunkel wie ein gewählter Chip. Ohne Skript bleibt das Feld sichtbar. */
+
+.code {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.code-cell {
+  display: grid;
+  place-items: center;
+  height: var(--size-control-lg);
+  border-radius: var(--radius-md);
+  background: var(--background-tinted-base);
+  font-size: var(--font-size-title-medium);
+  font-weight: var(--font-weight-black);
+  font-variant-numeric: tabular-nums;
+}
+
+.code-cell.set-inverted {
+  background: var(--background-base);
+  color: var(--text-base);
+}
+
+.code:focus-within .code-cell.now {
+  box-shadow: var(--ring-strong), var(--focus-ring);
+}
+
+.code:focus-within .code-cell.now:empty::after {
+  content: '';
+  width: var(--space-1);
+  height: var(--space-5);
+  border-radius: var(--radius-pill);
+  background: var(--essential-base);
+}
+
+.code:has(.code-input[aria-invalid='true']) .code-cell {
+  box-shadow: var(--ring-negative);
+}
+
+.code-input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: transparent;
+  caret-color: transparent;
+  font-size: var(--font-size-title-medium);
+}
+
+.code-input:focus-visible {
+  box-shadow: none;
+}
+
+@media (scripting: none) {
+  .code {
+    display: block;
+  }
+
+  .code-cell {
+    display: none;
+  }
+
+  .code-input {
+    position: static;
+    min-height: var(--size-control-lg);
+    padding-inline: var(--space-4);
+    border-radius: var(--radius-md);
+    background: var(--background-tinted-base);
+    color: var(--text-base);
+    caret-color: auto;
+  }
+
+  .code-input:focus-visible {
+    box-shadow: var(--ring-strong), var(--focus-ring);
+  }
+}
+
+/* Neu schicken: Solange die Sperre läuft, steht die Zeit als Nebentext da, nicht als grauer Button. */
+
+.resend {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--size-touch);
+  color: var(--text-subdued);
+  font-size: var(--font-size-body-small);
+}
+
+/* ── Wappen-Wand ────────────────────────────────────────────────────────── */
+/* Vereine tragen die Fläche des Einstiegs: gekippt, nach unten ausgeblendet, reine Zier (aria-hidden). Kein Akzent,
+   nur Rollen. <div class="wall-box"><div class="wall" aria-hidden="true"><span class="crest">SV</span>…</div></div> */
+
+.wall-box {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.wall-box::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, transparent 35%, var(--background-base));
+}
+
+.wall {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  grid-template-columns: repeat(5, var(--size-avatar-lg));
+  grid-auto-rows: var(--size-avatar-lg);
+  grid-auto-flow: dense;
+  gap: var(--space-2);
+  transform: translate(-50%, -50%) rotate(-8deg);
+}
+
+.wall-wide {
+  grid-template-columns: repeat(8, var(--size-avatar-lg));
+}
+
+.crest {
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-md);
+  background: var(--background-tinted-base);
+  color: var(--text-subdued);
+  font-size: var(--font-size-title-small);
+  font-weight: var(--font-weight-black);
+  animation: pop var(--duration-slow) var(--easing-enter) both;
+}
+
+.crest.raised {
+  background: var(--background-tinted-highlight);
+  color: var(--text-base);
+}
+
+.crest.set-inverted {
+  background: var(--background-base);
+  color: var(--text-base);
+}
+
+.crest.big {
+  grid-column: span 2;
+  grid-row: span 2;
+  font-size: var(--font-size-headline);
+}
+
+.crest:nth-child(3n) {
+  animation-delay: var(--duration-fast);
+}
+
+.crest:nth-child(3n + 1) {
+  animation-delay: var(--duration-normal);
+}
+
+.crest:nth-child(5n) {
+  animation-delay: var(--duration-slow);
+}
+
+/* Schwebende Karte: Glas über der Wand, deshalb als einzige hier mit Schatten. Position setzt die Seite. */
+
+.floating {
+  position: absolute;
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-5);
+  border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--background-elevated-base) 92%, transparent);
+  backdrop-filter: blur(var(--size-blur-glass));
+  box-shadow: var(--elevation-2);
+  animation: rise var(--duration-slow) var(--easing-enter) both;
+}
+
+.versus {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-weight: var(--font-weight-bold);
+}
+
+.versus .crest {
+  width: var(--size-avatar-md);
+  height: var(--size-avatar-md);
+  font-size: var(--font-size-body);
+  animation: none;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(var(--space-4));
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(var(--scale-press));
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }

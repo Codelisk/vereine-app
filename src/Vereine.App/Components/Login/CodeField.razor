@@ -1,0 +1,84 @@
+@* Sechs Code-Zellen über einem echten Feld (Baustein Code-Felder). Sind alle voll, meldet sich OnComplete. *@
+<div class="field">
+    <div class="code">
+        <input @ref="input"
+               class="code-input"
+               type="text"
+               inputmode="numeric"
+               autocomplete="one-time-code"
+               maxlength="@Length"
+               pattern="[0-9]{6}"
+               required
+               aria-label="Code"
+               aria-invalid="@(Error is null ? null : "true")"
+               aria-describedby="@(Error is null ? null : "code-fehler")"
+               value="@(rawInput ?? Value)"
+               @oninput="Changed" />
+        @for (var index = 0; index < Length; index++)
+        {
+            <span class="@CellClass(index)" aria-hidden="true">@(index < Value.Length ? Value[index].ToString() : "")</span>
+        }
+    </div>
+    @if (Error is not null)
+    {
+        <span class="field-error" id="code-fehler">@Error</span>
+    }
+</div>
+
+@code {
+    private const int Length = 6;
+    private ElementReference input;
+    private string? rawInput;
+
+    [Parameter]
+    public string Value { get; set; } = "";
+
+    [Parameter]
+    public EventCallback<string> ValueChanged { get; set; }
+
+    [Parameter]
+    public EventCallback OnComplete { get; set; }
+
+    [Parameter]
+    public string? Error { get; set; }
+
+    public ValueTask Focus() => input.FocusAsync();
+
+    private string CellClass(int index)
+    {
+        var filled = index < Value.Length ? " set-inverted" : "";
+        var now = index == Math.Min(Value.Length, Length - 1) ? " now" : "";
+        return $"code-cell{filled}{now}";
+    }
+
+    private async Task Changed(ChangeEventArgs change)
+    {
+        var text = change.Value?.ToString() ?? "";
+        var digits = new string(text.Where(char.IsAsciiDigit).Take(Length).ToArray());
+
+        // Blazor schreibt das Feld nur neu, wenn sich der gerenderte Wert ändert. Ein gefiltertes Zeichen bliebe sonst
+        // unsichtbar stehen und belegte einen der sechs Plätze. Deshalb rendert Blazor beim await einmal die Rohform, am Ende die Ziffern.
+        if (text != digits)
+        {
+            rawInput = text;
+            await Task.Yield();
+            rawInput = null;
+        }
+
+        await ValueChanged.InvokeAsync(digits);
+        if (digits.Length == Length)
+        {
+            await OnComplete.InvokeAsync();
+        }
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            // Nach FocusOnNavigate (Routes.razor), sonst landet der Fokus wieder auf dem Titel.
+            await Task.Yield();
+            await input.FocusAsync();
+        }
+    }
+}

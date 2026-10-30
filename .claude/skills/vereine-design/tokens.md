@@ -218,6 +218,9 @@ Umgekehrtes Thema für kurze Einblendungen über dem Inhalt: Toast, Tooltip.
 | `--size-avatar-md` | `48px` | Avatar oder Wappen in Listenzeilen. |
 | `--size-avatar-lg` | `96px` | Avatar oder Wappen im Kopf einer Detailseite. |
 | `--size-content-max` | `72rem` | Maximale Inhaltsbreite der Webseite. |
+| `--size-band` | `192px` | Höhe eines Zierbands über einem Formular auf dem Handy. |
+| `--size-blur-glass` | `32px` | Unschärfe hinter Glasflächen wie der schwebenden Karte. |
+| `--size-form-max` | `28rem` | Maximale Breite eines einzelnen Formulars, etwa bei der Anmeldung. |
 | `--size-sidebar` | `17rem` | Breite der Seitenleiste der Webseite ab Desktop. |
 
 ### elevation

@@ -1,0 +1,13 @@
+.rahmen {
+    display: flex;
+    flex-direction: column;
+    min-height: 100dvh;
+    padding-top: env(safe-area-inset-top);
+}
+
+.inhalt {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    padding-bottom: env(safe-area-inset-bottom);
+}

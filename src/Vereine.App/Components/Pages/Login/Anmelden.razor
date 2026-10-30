@@ -1,0 +1,71 @@
+@page "/anmelden"
+@page "/registrieren"
+@layout EntryLayout
+@inject LoginFlow Flow
+@inject NavigationManager Navigation
+
+<form class="flow" @onsubmit="Submit">
+    <FlowTop Step="1" />
+    <div class="flow-body rise">
+        <h1 class="headline">@Title</h1>
+        <label class="field">
+            <span class="field-label">E-Mail</span>
+            <input @ref="input"
+                   class="input input-lg"
+                   type="email"
+                   inputmode="email"
+                   autocomplete="email"
+                   placeholder="name@beispiel.at"
+                   aria-invalid="@(Flow.Error is null ? null : "true")"
+                   aria-describedby="@(Flow.Error is null ? null : "email-fehler")"
+                   required
+                   @bind="email"
+                   @bind:event="oninput" />
+            @if (Flow.Error is not null)
+            {
+                <span class="field-error" id="email-fehler">@Flow.Error</span>
+            }
+        </label>
+    </div>
+    <div class="flow-foot">
+        <button class="button button-primary button-large button-block set-accent" type="submit" disabled="@busy">
+            <Icon Name="IconName.EnvelopeSimple" />Code schicken
+        </button>
+    </div>
+</form>
+
+@code {
+    private ElementReference input;
+    private string email = "";
+    private bool busy;
+
+    private string Title => Flow.StartPath == "registrieren" ? "Registrieren" : "Anmelden";
+
+    protected override void OnInitialized()
+    {
+        Flow.ClearError();
+        Flow.StartPath = Navigation.ToBaseRelativePath(Navigation.Uri);
+        email = Flow.Email;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            // Nach FocusOnNavigate (Routes.razor), sonst landet der Fokus wieder auf dem Titel.
+            await Task.Yield();
+            await input.FocusAsync();
+        }
+    }
+
+    private async Task Submit()
+    {
+        busy = true;
+        if (await Flow.RequestCode(email))
+        {
+            Navigation.NavigateTo("anmelden/code");
+        }
+
+        busy = false;
+    }
+}

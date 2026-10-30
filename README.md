@@ -56,24 +56,22 @@ tools/                      Hilfsskripte (Shiny-Skills aktualisieren, check-desi
 
 ## API-Anbindung
 
-Die App spricht vereine-api über Shiny Mediator HTTP. Contracts und Handler werden aus der OpenAPI-Beschreibung der API generiert, sobald es Endpunkte gibt:
+Die App spricht vereine-api über Shiny Mediator HTTP. Die Contracts stehen von Hand in `src/Vereine.App/Api/`, mit `[Post]`, `[Get]`, `[Delete]` und `[Body]`; der Mediator-Generator erzeugt daraus die Handler. Maßgeblich ist die OpenAPI-Beschreibung der API (`/openapi/v1.json`, eingecheckt in vereine-web).
 
-```xml
-<!-- src/Vereine.App/Vereine.App.csproj -->
-<ItemGroup>
-  <MediatorHttp Include="openapi/vereine-api.json"
-                Namespace="Vereine.App.Api"
-                ContractPostfix="HttpRequest"
-                GenerateJsonConverters="true"
-                Visible="false" />
-</ItemGroup>
-```
+- Warum nicht `<MediatorHttp>` aus der OpenAPI-Datei: Dessen JSON-Konverter lesen den Body über Reflection und fallen mit `IL2026`/`IL3050` durch. Ohne Konverter sieht der JSON-Generator die generierten Typen nicht (`SYSLIB1030`).
+- Neuer Endpunkt: Contract anlegen, Body und Antwort in `ApiJsonContext` eintragen. Ohne Eintrag wirft der Aufruf zur Laufzeit `No JsonTypeInfo registered`.
+- Registrierung in `MauiProgram`: `.AddStrongTypedHttpClient()` im `AddShinyMediator`-Aufruf.
+- Basis-URL je Namespace unter `Mediator:Http` in `appsettings.json`. Für die Entwicklung: `http://localhost:5610`, im Android-Emulator `http://10.0.2.2:5610`. Klartext-HTTP erlaubt nur der Debug-Build (`MainApplication`).
+- Jeder Aufruf bekommt Kopfzeilen aus `Infrastructure/AppHttpRequestDecorator` (App-Version, Gerät, Sprache, Zeitzone, Token der Sitzung).
+- Bei einer Ablehnung gibt der Handler nur den Statuscode als `HttpRequestException` weiter, nicht die Meldung der API. Die Texte stehen deshalb in `Infrastructure/LoginFlow`.
 
-- Die Beschreibung liefert vereine-api unter `/openapi/v1.json`; als Datei im Repo eingecheckt, damit der Build ohne laufende API geht.
-- Registrierung in `MauiProgram`: `.AddGeneratedOpenApiClient()` im `AddShinyMediator`-Aufruf.
-- Basis-URL je Namespace unter `Mediator:Http` in `appsettings.json`. Für die Entwicklung: `http://localhost:5610`, im Android-Emulator `http://10.0.2.2:5610`. Unverschlüsseltes HTTP blockiert Android ab API 28; für die lokale Entwicklung braucht es dann eine Debug-Netzwerkkonfiguration oder HTTPS.
-- Jeder Aufruf bekommt Kopfzeilen aus `Infrastructure/AppHttpRequestDecorator` (App-Version, Gerät, Sprache, Zeitzone; später das Anmelde-Token).
-- Mit `GenerateJsonConverters="true"` erzeugt der Generator auch die JSON-Auflöser. Das ist für NativeAOT nötig, Reflection-JSON gibt es nicht.
+## Anmeldung
+
+Ablauf wie im ADR 0003 von vereine-api: E-Mail, Code, bei neuen Adressen der Name. Seiten unter `Components/Pages/Login`, Zustand zwischen den Schritten in `Infrastructure/LoginFlow`. Das Token liegt in `Infrastructure/SessionStore` im sicheren Speicher von Shiny (`StoreKeys.Secure`). `MainLayout` schickt ohne Sitzung zum Einstieg, `EntryLayout` mit Sitzung zur Startseite. In der Entwicklung steht der Code im Log der API.
+
+Pfeil und Zurück-Taste von Android gehen denselben Weg durch den Verlauf der WebView (`Infrastructure/BrowserHistory`, `MainPage.OnBackButtonPressed`). Auf `/` und `/einstieg` verlässt die Taste die App.
+
+Sind mehrere Geräte verbunden, gezielt deployen: `-t:Run -p:AdbTarget="-s emulator-5620"`. Im Debug-Build liegen die Assemblies per Fast Deployment auf dem Gerät, ein `adb install` der APK allein startet deshalb nicht.
 
 ## Agenten und Werkzeuge
 

@@ -41,6 +41,9 @@
   --size-avatar-md: 48px;
   --size-avatar-lg: 96px;
   --size-content-max: 72rem;
+  --size-band: 192px;
+  --size-blur-glass: 32px;
+  --size-form-max: 28rem;
   --size-sidebar: 17rem;
   --duration-fast: 100ms;
   --duration-normal: 200ms;

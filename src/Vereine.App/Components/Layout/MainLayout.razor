@@ -1,9 +1,24 @@
 @inherits LayoutComponentBase
+@inject SessionStore Session
+@inject NavigationManager Navigation
 
 @* Kein farbiger Kopfbalken: jede Seite trägt ihren großen Titel selbst (Skill vereine-design, bausteine.md).
-   Kommen Bereiche dazu, sitzt hier unten die Tab-Leiste (.tab-bar). *@
+   Kommen Bereiche dazu, sitzt hier unten die Tab-Leiste (.tab-bar). Ohne Sitzung geht es zum Einstieg. *@
 <div class="rahmen">
     <main class="inhalt">
-        @Body
+        @if (Session.Token is not null)
+        {
+            @Body
+        }
     </main>
 </div>
+
+@code {
+    protected override void OnParametersSet()
+    {
+        if (Session.Token is null)
+        {
+            Navigation.NavigateTo("einstieg", replace: true);
+        }
+    }
+}

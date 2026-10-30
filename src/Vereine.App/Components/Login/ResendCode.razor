@@ -1,0 +1,39 @@
+@implements IDisposable
+@using System.Globalization
+
+@if (Remaining > TimeSpan.Zero)
+{
+    <p class="resend">
+        <Icon Name="IconName.ArrowClockwise" Size="IconSize.Small" />
+        <span>Neu schicken in @((int)Remaining.TotalMinutes):@Remaining.Seconds.ToString("00", CultureInfo.InvariantCulture)</span>
+    </p>
+}
+else
+{
+    <button class="button button-tertiary" type="button" @onclick="() => OnResend.InvokeAsync()">
+        <Icon Name="IconName.ArrowClockwise" Size="IconSize.Small" />Neu schicken
+    </button>
+}
+
+@code {
+    private readonly Timer timer;
+
+    public ResendCode() => timer = new Timer(_ => InvokeAsync(StateHasChanged), null, TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(1));
+
+    [Parameter, EditorRequired]
+    public DateTimeOffset ResendAt { get; set; }
+
+    [Parameter]
+    public EventCallback OnResend { get; set; }
+
+    private TimeSpan Remaining
+    {
+        get
+        {
+            var left = ResendAt - DateTimeOffset.UtcNow;
+            return left > TimeSpan.Zero ? TimeSpan.FromSeconds(Math.Ceiling(left.TotalSeconds)) : TimeSpan.Zero;
+        }
+    }
+
+    public void Dispose() => timer.Dispose();
+}

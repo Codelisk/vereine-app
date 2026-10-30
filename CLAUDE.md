@@ -1,6 +1,6 @@
 # CLAUDE.md: vereine-app
 
-App von Vereineapp für Android und iOS: .NET MAUI Blazor Hybrid auf Basis von Shiny, NativeAOT. Sie entlastet das Ehrenamt in Vereinen, zuerst für Fußballvereine. Die Fachlichkeit folgt; bis dahin ist die Oberfläche ein Platzhalter.
+App von Vereineapp für Android und iOS: .NET MAUI Blazor Hybrid auf Basis von Shiny, NativeAOT. Sie entlastet das Ehrenamt in Vereinen, zuerst für Fußballvereine. Die Fachlichkeit folgt; bisher gibt es die Anmeldung und eine Startseite als Platzhalter.
 
 Die Workspace-Regeln aus `/srv/business/vereineapp/CLAUDE.md` gelten (Secrets, öffentliches Repo, Orleans im Backend, keine Abwärtskompatibilität, Nutzertexte).
 
@@ -9,7 +9,7 @@ Die Workspace-Regeln aus `/srv/business/vereineapp/CLAUDE.md` gelten (Secrets, �
 ```bash
 source /srv/business/vereineapp/dev/env.sh          # RC-SDK aus dev/tools/dotnet, nie ~/.dotnet (gehört Orderlyze)
 dotnet tool restore                                 # lokale Werkzeuge aus .config/dotnet-tools.json (maui, maui devflow)
-dotnet build src/Vereine.App -f net11.0-android     # Debug-Build mit Mono, Warnungen sind Fehler, Output unter artifacts/
+dotnet build src/Vereine.App -f net11.0-android     # Debug-Build mit CoreCLR, Warnungen sind Fehler, Output unter artifacts/
 dotnet publish src/Vereine.App -f net11.0-android -c Release   # NativeAOT, signiertes AAB/APK unter artifacts/publish
 dotnet publish src/Vereine.App -f net11.0-ios -c Release -r ios-arm64   # nur auf macOS mit Xcode
 ```
@@ -21,8 +21,8 @@ Vor jedem Commit: Debug-Build ohne Warnungen. Bei Änderungen an Paketen, Startc
 - `src/Vereine.App` ist das einzige Projekt: MAUI-Kopf, Razor-Komponenten und Infrastruktur.
 - `App.CreateWindow` öffnet direkt `MainPage` mit der `BlazorWebView`. Kein MAUI Shell, keine XAML-Seiten: Navigation macht der Blazor-Router (`Components/Routes.razor`), Seiten liegen in `Components/Pages` mit `@page`.
 - `MauiProgram` richtet Shiny (`UseShiny`), Shiny Mediator (`AddShinyMediator` mit `UseBlazor`) und die Konfiguration ein (`appsettings.json` plus `appsettings.android.json`/`appsettings.apple.json` als MauiAsset).
-- Backend-Zugriff läuft über Shiny Mediator HTTP. Contracts werden aus der OpenAPI-Beschreibung von vereine-api generiert, sobald es Endpunkte gibt (README, Abschnitt API-Anbindung). Basis-URLs stehen unter `Mediator:Http` in den appsettings, Kopfzeilen setzt `Infrastructure/AppHttpRequestDecorator`.
-- Aussehen kommt aus dem Designsystem in vereine-web (`design/`): erzeugt werden `wwwroot/css/tokens.css`, `wwwroot/css/base.css`, `wwwroot/icons.svg`, `Components/Design/IconName.cs`, `Resources/Styles/Tokens.xaml` und `Tokens.props` (Icon- und Splash-Farbe) sowie `Platforms/Android/Resources/values/colors.xml`. `wwwroot/css/app.css` hält nur App-Eigenes, Komponenten-CSS liegt als `*.razor.css` daneben. Icons über `Components/Design/Icon.razor`.
+- Backend-Zugriff läuft über Shiny Mediator HTTP. Contracts stehen von Hand in `Api/` nach der OpenAPI-Beschreibung von vereine-api, der Generator erzeugt die Handler (README, Abschnitt API-Anbindung). Basis-URLs stehen unter `Mediator:Http` in den appsettings, Kopfzeilen setzt `Infrastructure/AppHttpRequestDecorator`.
+- Aussehen kommt aus dem Designsystem in vereine-web (`design/`): erzeugt werden `wwwroot/css/tokens.css`, `wwwroot/css/base.css`, `wwwroot/icons.svg`, `Components/Design/IconName.cs`, `Resources/Styles/Tokens.xaml` und `Tokens.props` (Icon- und Splash-Farbe) sowie `Platforms/Android/Resources/values/colors.xml`. `wwwroot/css/app.css` hält nur App-Eigenes, Komponenten-CSS liegt als `*.razor.css` daneben. Icons über `Components/Design/Icon.razor`, den Sprite legt `wwwroot/index.html` inline in die Seite.
 
 ## Harte Regeln
 
