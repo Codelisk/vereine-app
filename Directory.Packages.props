@@ -48,6 +48,10 @@
     <PackageVersion Include="Microsoft.Extensions.Logging" Version="$(ExtensionsVersion)" />
   </ItemGroup>
 
+  <ItemGroup Label="Testing">
+    <PackageVersion Include="xunit.v3" Version="4.0.2" />
+  </ItemGroup>
+
   <ItemGroup Label="Debug">
     <PackageVersion Include="Microsoft.Extensions.Logging.Debug" Version="$(ExtensionsVersion)" />
     <PackageVersion Include="Microsoft.Maui.DevFlow.Agent" Version="$(DevFlowVersion)" />

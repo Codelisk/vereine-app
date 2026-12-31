@@ -30,6 +30,7 @@ public static class MauiProgram
             );
 
         builder.Services.AddMauiBlazorWebView();
+        builder.Services.AddBlazorAotJson();
         // Kopfzeilen fuer jeden HTTP-Aufruf ueber Shiny Mediator an vereine-api (README, Abschnitt API-Anbindung)
         builder.Services.AddSingleton<IHttpRequestDecorator, AppHttpRequestDecorator>();
         builder.Services.AddShinyStores();

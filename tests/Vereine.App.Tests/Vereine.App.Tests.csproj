@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <UseMicrosoftTestingPlatformRunner>true</UseMicrosoftTestingPlatformRunner>
+    <!-- Wie unter NativeAOT: ohne Reflection-JSON. So faellt ohne Geraet auf, wenn die WebView ihre Nachrichten nicht lesen kann. -->
+    <JsonSerializerIsReflectionEnabledByDefault>false</JsonSerializerIsReflectionEnabledByDefault>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebView" />
+    <PackageReference Include="xunit.v3" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <!-- Das App-Projekt baut nur fuer Android und iOS, deshalb die Dateien statt eines Projektverweises. -->
+  <ItemGroup>
+    <Compile Include="..\..\src\Vereine.App\Infrastructure\BlazorAotJson.cs" Link="Infrastructure\BlazorAotJson.cs" />
+    <Compile Include="..\..\src\Vereine.App\Infrastructure\BrowserHistory.cs" Link="Infrastructure\BrowserHistory.cs" />
+    <Using Include="Microsoft.Extensions.DependencyInjection" />
+  </ItemGroup>
+
+</Project>

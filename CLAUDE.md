@@ -18,7 +18,7 @@ Vor jedem Commit: Debug-Build ohne Warnungen. Bei Änderungen an Paketen, Startc
 
 ## Aufbau
 
-- `src/Vereine.App` ist das einzige Projekt: MAUI-Kopf, Razor-Komponenten und Infrastruktur.
+- `src/Vereine.App` ist die App: MAUI-Kopf, Razor-Komponenten und Infrastruktur.
 - `App.CreateWindow` öffnet direkt `MainPage` mit der `BlazorWebView`. Kein MAUI Shell, keine XAML-Seiten: Navigation macht der Blazor-Router (`Components/Routes.razor`), Seiten liegen in `Components/Pages` mit `@page`.
 - `MauiProgram` richtet Shiny (`UseShiny`), Shiny Mediator (`AddShinyMediator` mit `UseBlazor`) und die Konfiguration ein (`appsettings.json` plus `appsettings.android.json`/`appsettings.apple.json` als MauiAsset).
 - Backend-Zugriff läuft über Shiny Mediator HTTP. Contracts stehen von Hand in `Api/` nach der OpenAPI-Beschreibung von vereine-api, der Generator erzeugt die Handler (README, Abschnitt API-Anbindung). Basis-URLs stehen unter `Mediator:Http` in den appsettings, Kopfzeilen setzt `Infrastructure/AppHttpRequestDecorator`.
@@ -72,4 +72,4 @@ Für .NET-, MAUI- und Blazor-APIs den Microsoft-Learn-MCP nutzen (`.mcp.json`), 
 
 ## Tests
 
-Es gibt noch keine Tests. Kommt Logik dazu, die ohne Gerät testbar ist, entsteht ein eigenes Testprojekt unter `tests/`. Tests gezielt per Filter ausführen, volle Läufe nur auf Anweisung des Owners.
+`tests/Vereine.App.Tests` prüft ohne Gerät, dass die WebView mit abgeschaltetem Reflection-JSON startet (`docs/adr/0002-nativeaot.md`). Weitere Logik, die ohne Gerät testbar ist, bekommt dort ihre Tests. Tests gezielt per Filter ausführen, volle Läufe nur auf Anweisung des Owners.

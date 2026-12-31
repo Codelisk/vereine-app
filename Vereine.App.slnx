@@ -2,6 +2,9 @@
   <Folder Name="/src/">
     <Project Path="src/Vereine.App/Vereine.App.csproj" />
   </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Vereine.App.Tests/Vereine.App.Tests.csproj" />
+  </Folder>
   <Folder Name="/solution/">
     <File Path=".editorconfig" />
     <File Path="Directory.Build.props" />

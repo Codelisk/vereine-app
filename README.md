@@ -50,6 +50,7 @@ src/Vereine.App/
   Resources/                App-Icon und Splash; Styles/ mit erzeugten Farben für XAML und MSBuild
   wwwroot/                  index.html, icons.svg, css/ (tokens.css und base.css erzeugt, app.css App-Eigenes)
   appsettings*.json         Konfiguration (gemeinsam plus Android bzw. Apple)
+tests/Vereine.App.Tests/    Start der WebView ohne Gerät
 docs/adr/                   Architekturentscheidungen
 tools/                      Hilfsskripte (Shiny-Skills aktualisieren, check-design.sh)
 ```
